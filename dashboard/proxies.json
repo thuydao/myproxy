@@ -1,0 +1,497 @@
+[
+  {
+    "id": "au-01",
+    "container": "vpn-au-01",
+    "host": "vpn-au-01",
+    "port": 8888,
+    "hostPort": 8800,
+    "label": "Australia - Adelaide",
+    "region": "au"
+  },
+  {
+    "id": "au-02",
+    "container": "vpn-au-02",
+    "host": "vpn-au-02",
+    "port": 8888,
+    "hostPort": 8801,
+    "label": "Australia - Brisbane",
+    "region": "au"
+  },
+  {
+    "id": "au-03",
+    "container": "vpn-au-03",
+    "host": "vpn-au-03",
+    "port": 8888,
+    "hostPort": 8802,
+    "label": "Australia - Melbourne",
+    "region": "au"
+  },
+  {
+    "id": "au-04",
+    "container": "vpn-au-04",
+    "host": "vpn-au-04",
+    "port": 8888,
+    "hostPort": 8803,
+    "label": "Australia - Perth",
+    "region": "au"
+  },
+  {
+    "id": "au-05",
+    "container": "vpn-au-05",
+    "host": "vpn-au-05",
+    "port": 8888,
+    "hostPort": 8804,
+    "label": "Australia - Sydney - 2",
+    "region": "au"
+  },
+  {
+    "id": "au-06",
+    "container": "vpn-au-06",
+    "host": "vpn-au-06",
+    "port": 8888,
+    "hostPort": 8805,
+    "label": "Australia - Sydney",
+    "region": "au"
+  },
+  {
+    "id": "au-07",
+    "container": "vpn-au-07",
+    "host": "vpn-au-07",
+    "port": 8888,
+    "hostPort": 8806,
+    "label": "Australia - Woolloomooloo",
+    "region": "au"
+  },
+  {
+    "id": "br-01",
+    "container": "vpn-br-01",
+    "host": "vpn-br-01",
+    "port": 8888,
+    "hostPort": 8807,
+    "label": "Brazil - 2",
+    "region": "br"
+  },
+  {
+    "id": "br-02",
+    "container": "vpn-br-02",
+    "host": "vpn-br-02",
+    "port": 8888,
+    "hostPort": 8808,
+    "label": "Brazil",
+    "region": "br"
+  },
+  {
+    "id": "ca-01",
+    "container": "vpn-ca-01",
+    "host": "vpn-ca-01",
+    "port": 8888,
+    "hostPort": 8809,
+    "label": "Canada - Montreal",
+    "region": "ca"
+  },
+  {
+    "id": "ca-02",
+    "container": "vpn-ca-02",
+    "host": "vpn-ca-02",
+    "port": 8888,
+    "hostPort": 8810,
+    "label": "Canada - Toronto - 2",
+    "region": "ca"
+  },
+  {
+    "id": "ca-03",
+    "container": "vpn-ca-03",
+    "host": "vpn-ca-03",
+    "port": 8888,
+    "hostPort": 8811,
+    "label": "Canada - Toronto",
+    "region": "ca"
+  },
+  {
+    "id": "fr-01",
+    "container": "vpn-fr-01",
+    "host": "vpn-fr-01",
+    "port": 8888,
+    "hostPort": 8812,
+    "label": "France - Alsace",
+    "region": "fr"
+  },
+  {
+    "id": "fr-02",
+    "container": "vpn-fr-02",
+    "host": "vpn-fr-02",
+    "port": 8888,
+    "hostPort": 8813,
+    "label": "France - Marseille",
+    "region": "fr"
+  },
+  {
+    "id": "fr-03",
+    "container": "vpn-fr-03",
+    "host": "vpn-fr-03",
+    "port": 8888,
+    "hostPort": 8814,
+    "label": "France - Paris - 1",
+    "region": "fr"
+  },
+  {
+    "id": "fr-04",
+    "container": "vpn-fr-04",
+    "host": "vpn-fr-04",
+    "port": 8888,
+    "hostPort": 8815,
+    "label": "France - Paris - 2",
+    "region": "fr"
+  },
+  {
+    "id": "fr-05",
+    "container": "vpn-fr-05",
+    "host": "vpn-fr-05",
+    "port": 8888,
+    "hostPort": 8816,
+    "label": "France - Strasbourg",
+    "region": "fr"
+  },
+  {
+    "id": "de-01",
+    "container": "vpn-de-01",
+    "host": "vpn-de-01",
+    "port": 8888,
+    "hostPort": 8817,
+    "label": "Germany - Frankfurt - 1",
+    "region": "de"
+  },
+  {
+    "id": "de-02",
+    "container": "vpn-de-02",
+    "host": "vpn-de-02",
+    "port": 8888,
+    "hostPort": 8818,
+    "label": "Germany - Frankfurt - 3",
+    "region": "de"
+  },
+  {
+    "id": "de-03",
+    "container": "vpn-de-03",
+    "host": "vpn-de-03",
+    "port": 8888,
+    "hostPort": 8819,
+    "label": "Germany - Nuremberg",
+    "region": "de"
+  },
+  {
+    "id": "jp-01",
+    "container": "vpn-jp-01",
+    "host": "vpn-jp-01",
+    "port": 8888,
+    "hostPort": 8820,
+    "label": "Japan - Shibuya",
+    "region": "jp"
+  },
+  {
+    "id": "jp-02",
+    "container": "vpn-jp-02",
+    "host": "vpn-jp-02",
+    "port": 8888,
+    "hostPort": 8821,
+    "label": "Japan - Tokyo",
+    "region": "jp"
+  },
+  {
+    "id": "jp-03",
+    "container": "vpn-jp-03",
+    "host": "vpn-jp-03",
+    "port": 8888,
+    "hostPort": 8822,
+    "label": "Japan - Yokohama",
+    "region": "jp"
+  },
+  {
+    "id": "sg-01",
+    "container": "vpn-sg-01",
+    "host": "vpn-sg-01",
+    "port": 8888,
+    "hostPort": 8823,
+    "label": "Singapore - Cbd",
+    "region": "sg"
+  },
+  {
+    "id": "sg-02",
+    "container": "vpn-sg-02",
+    "host": "vpn-sg-02",
+    "port": 8888,
+    "hostPort": 8824,
+    "label": "Singapore - Jurong",
+    "region": "sg"
+  },
+  {
+    "id": "sg-03",
+    "container": "vpn-sg-03",
+    "host": "vpn-sg-03",
+    "port": 8888,
+    "hostPort": 8825,
+    "label": "Singapore - Marina Bay",
+    "region": "sg"
+  },
+  {
+    "id": "za-01",
+    "container": "vpn-za-01",
+    "host": "vpn-za-01",
+    "port": 8888,
+    "hostPort": 8826,
+    "label": "South Africa",
+    "region": "za"
+  },
+  {
+    "id": "kr-01",
+    "container": "vpn-kr-01",
+    "host": "vpn-kr-01",
+    "port": 8888,
+    "hostPort": 8827,
+    "label": "South Korea - 2",
+    "region": "kr"
+  },
+  {
+    "id": "uk-01",
+    "container": "vpn-uk-01",
+    "host": "vpn-uk-01",
+    "port": 8888,
+    "hostPort": 8828,
+    "label": "UK - Docklands",
+    "region": "uk"
+  },
+  {
+    "id": "uk-02",
+    "container": "vpn-uk-02",
+    "host": "vpn-uk-02",
+    "port": 8888,
+    "hostPort": 8829,
+    "label": "UK - East London",
+    "region": "uk"
+  },
+  {
+    "id": "uk-03",
+    "container": "vpn-uk-03",
+    "host": "vpn-uk-03",
+    "port": 8888,
+    "hostPort": 8830,
+    "label": "UK - London",
+    "region": "uk"
+  },
+  {
+    "id": "uk-04",
+    "container": "vpn-uk-04",
+    "host": "vpn-uk-04",
+    "port": 8888,
+    "hostPort": 8831,
+    "label": "UK - Midlands",
+    "region": "uk"
+  },
+  {
+    "id": "uk-05",
+    "container": "vpn-uk-05",
+    "host": "vpn-uk-05",
+    "port": 8888,
+    "hostPort": 8832,
+    "label": "UK - Wembley",
+    "region": "uk"
+  },
+  {
+    "id": "us-01",
+    "container": "vpn-us-01",
+    "host": "vpn-us-01",
+    "port": 8888,
+    "hostPort": 8833,
+    "label": "USA - Albuquerque",
+    "region": "us"
+  },
+  {
+    "id": "us-02",
+    "container": "vpn-us-02",
+    "host": "vpn-us-02",
+    "port": 8888,
+    "hostPort": 8834,
+    "label": "USA - Atlanta",
+    "region": "us"
+  },
+  {
+    "id": "us-03",
+    "container": "vpn-us-03",
+    "host": "vpn-us-03",
+    "port": 8888,
+    "hostPort": 8835,
+    "label": "USA - Chicago",
+    "region": "us"
+  },
+  {
+    "id": "us-04",
+    "container": "vpn-us-04",
+    "host": "vpn-us-04",
+    "port": 8888,
+    "hostPort": 8836,
+    "label": "USA - Dallas",
+    "region": "us"
+  },
+  {
+    "id": "us-05",
+    "container": "vpn-us-05",
+    "host": "vpn-us-05",
+    "port": 8888,
+    "hostPort": 8837,
+    "label": "USA - Denver",
+    "region": "us"
+  },
+  {
+    "id": "us-06",
+    "container": "vpn-us-06",
+    "host": "vpn-us-06",
+    "port": 8888,
+    "hostPort": 8838,
+    "label": "USA - Houston",
+    "region": "us"
+  },
+  {
+    "id": "us-07",
+    "container": "vpn-us-07",
+    "host": "vpn-us-07",
+    "port": 8888,
+    "hostPort": 8839,
+    "label": "USA - Los Angeles - 1",
+    "region": "us"
+  },
+  {
+    "id": "us-08",
+    "container": "vpn-us-08",
+    "host": "vpn-us-08",
+    "port": 8888,
+    "hostPort": 8840,
+    "label": "USA - Los Angeles - 2",
+    "region": "us"
+  },
+  {
+    "id": "us-09",
+    "container": "vpn-us-09",
+    "host": "vpn-us-09",
+    "port": 8888,
+    "hostPort": 8841,
+    "label": "USA - Los Angeles - 3",
+    "region": "us"
+  },
+  {
+    "id": "us-10",
+    "container": "vpn-us-10",
+    "host": "vpn-us-10",
+    "port": 8888,
+    "hostPort": 8842,
+    "label": "USA - Los Angeles - 5",
+    "region": "us"
+  },
+  {
+    "id": "us-11",
+    "container": "vpn-us-11",
+    "host": "vpn-us-11",
+    "port": 8888,
+    "hostPort": 8843,
+    "label": "USA - Miami - 2",
+    "region": "us"
+  },
+  {
+    "id": "us-12",
+    "container": "vpn-us-12",
+    "host": "vpn-us-12",
+    "port": 8888,
+    "hostPort": 8844,
+    "label": "USA - Miami",
+    "region": "us"
+  },
+  {
+    "id": "us-13",
+    "container": "vpn-us-13",
+    "host": "vpn-us-13",
+    "port": 8888,
+    "hostPort": 8845,
+    "label": "USA - New Jersey - 1",
+    "region": "us"
+  },
+  {
+    "id": "us-14",
+    "container": "vpn-us-14",
+    "host": "vpn-us-14",
+    "port": 8888,
+    "hostPort": 8846,
+    "label": "USA - New Jersey - 2",
+    "region": "us"
+  },
+  {
+    "id": "us-15",
+    "container": "vpn-us-15",
+    "host": "vpn-us-15",
+    "port": 8888,
+    "hostPort": 8847,
+    "label": "USA - New Jersey - 3",
+    "region": "us"
+  },
+  {
+    "id": "us-16",
+    "container": "vpn-us-16",
+    "host": "vpn-us-16",
+    "port": 8888,
+    "hostPort": 8848,
+    "label": "USA - New York",
+    "region": "us"
+  },
+  {
+    "id": "us-17",
+    "container": "vpn-us-17",
+    "host": "vpn-us-17",
+    "port": 8888,
+    "hostPort": 8849,
+    "label": "USA - Salt Lake City",
+    "region": "us"
+  },
+  {
+    "id": "us-18",
+    "container": "vpn-us-18",
+    "host": "vpn-us-18",
+    "port": 8888,
+    "hostPort": 8850,
+    "label": "USA - San Francisco",
+    "region": "us"
+  },
+  {
+    "id": "us-19",
+    "container": "vpn-us-19",
+    "host": "vpn-us-19",
+    "port": 8888,
+    "hostPort": 8851,
+    "label": "USA - Seattle",
+    "region": "us"
+  },
+  {
+    "id": "us-20",
+    "container": "vpn-us-20",
+    "host": "vpn-us-20",
+    "port": 8888,
+    "hostPort": 8852,
+    "label": "USA - Tampa - 1",
+    "region": "us"
+  },
+  {
+    "id": "us-21",
+    "container": "vpn-us-21",
+    "host": "vpn-us-21",
+    "port": 8888,
+    "hostPort": 8853,
+    "label": "USA - Washington Dc",
+    "region": "us"
+  },
+  {
+    "id": "vn-01",
+    "container": "vpn-vn-01",
+    "host": "vpn-vn-01",
+    "port": 8888,
+    "hostPort": 8854,
+    "label": "Vietnam",
+    "region": "vn"
+  }
+]

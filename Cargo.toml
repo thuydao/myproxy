@@ -1,0 +1,34 @@
+[package]
+name = "vpn-proxy"
+version = "2.0.0"
+edition = "2021"
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+axum = "0.7"
+tower = "0.4"
+tower-http = { version = "0.5", features = ["trace", "cors"] }
+hyper = { version = "1", features = ["full"] }
+http = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dotenv = "0.15"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+reqwest = { version = "0.11", features = ["json"] }
+tokio-util = "0.7"
+anyhow = "1"
+thiserror = "1"
+parking_lot = "0.12"
+chrono = { version = "0.4", features = ["serde"] }
+url = "2"
+uuid = { version = "1", features = ["v4", "serde"] }
+futures = "0.3"
+bytes = "1"
+pin-project-lite = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

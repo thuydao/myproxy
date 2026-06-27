@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VPN Proxy Dashboard</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f1117; color: #e2e8f0; min-height: 100vh; font-size: 14px; }
+
+/* ── Header ── */
+header { background: #1a1d27; border-bottom: 1px solid #2d3148; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; }
+header h1 { font-size: 15px; font-weight: 600; color: #fff; letter-spacing: 0.3px; }
+.sse-status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #64748b; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #374151; display: inline-block; flex-shrink: 0; }
+.dot.live         { background: #22c55e; box-shadow: 0 0 5px #22c55e88; }
+.dot.reconnecting { background: #f59e0b; animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* ── Toolbar ── */
+.toolbar { padding: 8px 20px; display: flex; gap: 6px; align-items: center; border-bottom: 1px solid #1e2130; flex-wrap: wrap; background: #13151f; }
+
+.tabs { display: flex; gap: 1px; flex-wrap: wrap; }
+.tab { cursor: pointer; border: none; border-radius: 5px; font-size: 12px; font-weight: 500; padding: 4px 10px; background: transparent; color: #64748b; transition: all 0.12s; white-space: nowrap; }
+.tab:hover { color: #94a3b8; background: #1e2130; }
+.tab.active { background: #1e2130; color: #e2e8f0; }
+.tab .cnt { display: inline-block; margin-left: 3px; font-size: 10px; background: #2d3148; color: #94a3b8; border-radius: 8px; padding: 0px 5px; }
+.tab.active .cnt { background: #1e3a5f; color: #60a5fa; }
+
+.sep { width: 1px; height: 20px; background: #2d3148; margin: 0 2px; flex-shrink: 0; }
+
+.search-wrap { position: relative; display: flex; align-items: center; }
+.search-wrap input { background: #1e2130; border: 1px solid #2d3148; border-radius: 5px; color: #e2e8f0; font-size: 12px; padding: 4px 8px 4px 26px; width: 160px; outline: none; }
+.search-wrap input:focus { border-color: #3b82f6; }
+.search-wrap input::placeholder { color: #475569; }
+.search-icon { position: absolute; left: 7px; color: #475569; font-size: 12px; pointer-events: none; }
+
+select.filter-sel { background: #1e2130; border: 1px solid #2d3148; border-radius: 5px; color: #94a3b8; font-size: 12px; padding: 4px 8px; cursor: pointer; outline: none; }
+select.filter-sel:focus { border-color: #3b82f6; }
+
+button { cursor: pointer; border: none; border-radius: 5px; font-size: 12px; font-weight: 500; padding: 4px 12px; transition: opacity 0.15s; white-space: nowrap; }
+button:hover:not(:disabled) { opacity: 0.82; }
+button:disabled { opacity: 0.38; cursor: not-allowed; }
+.btn-blue   { background: #3b82f6; color: #fff; }
+.btn-green  { background: #16a34a; color: #fff; }
+.btn-red    { background: #dc2626; color: #fff; }
+.btn-orange { background: #d97706; color: #fff; }
+.btn-ghost  { background: #1e2130; color: #94a3b8; border: 1px solid #2d3148; }
+
+/* ── Summary ── */
+.summary { padding: 6px 20px; font-size: 12px; color: #475569; display: flex; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid #1a1d27; }
+.summary .s-val { color: #94a3b8; font-weight: 600; }
+.summary .s-conn { color: #4ade80; }
+.summary .s-use  { color: #fb923c; }
+
+/* ── Bulk action bar ── */
+.bulk-bar { display: none; padding: 6px 20px; background: #1a2a3a; border-bottom: 1px solid #1e3a5f; align-items: center; gap: 8px; font-size: 12px; color: #93c5fd; }
+.bulk-bar.visible { display: flex; }
+
+/* ── Table ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead { position: sticky; top: 0; z-index: 10; background: #13151f; }
+th { padding: 8px 10px; text-align: left; font-size: 11px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #2d3148; white-space: nowrap; user-select: none; }
+th.sortable { cursor: pointer; }
+th.sortable:hover { color: #94a3b8; }
+th.sorted { color: #60a5fa; }
+th .sort-arrow { display: inline-block; margin-left: 3px; opacity: 0.6; }
+
+td { padding: 7px 10px; border-bottom: 1px solid #1a1d27; vertical-align: middle; }
+tr:hover td { background: #14172299; }
+
+tr.row-connected td    { }
+tr.row-disconnected td { opacity: 0.85; }
+tr.row-offline td      { opacity: 0.45; }
+tr.row-busy td         { background: #0d1a2a55; }
+tr.row-active td       { background: #1a0f0055; }
+
+/* Region flag badge */
+.rflag { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 3px; white-space: nowrap; }
+.rflag-us { background: #1e3a5f; color: #60a5fa; }
+.rflag-uk { background: #2e1b5e; color: #a78bfa; }
+.rflag-br { background: #1a3a1a; color: #4ade80; }
+.rflag-ca { background: #3a1a1a; color: #f87171; }
+.rflag-fr { background: #1a2a3a; color: #93c5fd; }
+.rflag-de { background: #2a2a1a; color: #fbbf24; }
+.rflag-ge { background: #2a2a1a; color: #fbbf24; }
+.rflag-jp { background: #3a1a2a; color: #f9a8d4; }
+.rflag-ja { background: #3a1a2a; color: #f9a8d4; }
+.rflag-kr { background: #1a3a3a; color: #67e8f9; }
+.rflag-ko { background: #1a3a3a; color: #67e8f9; }
+.rflag-vn { background: #3a1a1a; color: #fca5a5; }
+.rflag-vi { background: #3a1a1a; color: #fca5a5; }
+.rflag-za { background: #1a3a2a; color: #6ee7b7; }
+.rflag-au { background: #2a2a1a; color: #fde047; }
+.rflag-ua { background: #2a2a1a; color: #fde047; }
+.rflag-sg { background: #2a1a3a; color: #c4b5fd; }
+
+/* Status badges */
+.badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+.badge-connected    { background: #14532d; color: #4ade80; }
+.badge-disconnected { background: #1f2937; color: #6b7280; }
+.badge-offline      { background: #1f2937; color: #4b5563; }
+.badge-busy         { background: #1e3a8a; color: #93c5fd; }
+
+.conn-badge { display: inline-block; background: #431407; color: #fb923c; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px; }
+
+/* Mono values */
+.mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 12px; }
+.ip-pub { color: #93c5fd; }
+.ip-tun { color: #64748b; }
+.dash   { color: #374151; }
+
+/* (action button styles defined below in the Toast section block) */
+
+/* Spinner */
+.spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid rgba(147,197,253,0.25); border-top-color: #93c5fd; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Checkbox */
+.col-check { width: 32px; padding-left: 14px; }
+input[type=checkbox] { accent-color: #3b82f6; width: 13px; height: 13px; cursor: pointer; }
+
+/* Empty state */
+.empty-row td { text-align: center; padding: 60px; color: #374151; }
+
+/* Action buttons — more spacing to prevent misclick */
+.col-actions { white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+.act { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 26px; padding: 0; font-size: 13px; border-radius: 4px; background: #1e2130; color: #94a3b8; border: 1px solid #2d3148; cursor: pointer; transition: all 0.12s; flex-shrink: 0; }
+.act:hover:not(:disabled) { background: #2d3148; color: #e2e8f0; opacity: 1; }
+.act:disabled { opacity: 0.25; cursor: not-allowed; }
+.act.connect    { color: #4ade80; border-color: #14532d; }
+.act.disconnect { color: #f87171; border-color: #7f1d1d; }
+.act.restart    { color: #fbbf24; border-color: #78350f; }
+.act.copy       { color: #60a5fa; border-color: #1e3a5f; }
+.act-sep { width: 1px; height: 16px; background: #2d3148; flex-shrink: 0; }
+
+/* Confirm modal */
+.modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; align-items: center; justify-content: center; }
+.modal-backdrop.open { display: flex; }
+.modal { background: #1a1d27; border: 1px solid #2d3148; border-radius: 10px; padding: 24px 28px; min-width: 320px; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+.modal h3 { font-size: 15px; font-weight: 600; color: #f1f5f9; margin-bottom: 8px; }
+.modal p  { font-size: 13px; color: #94a3b8; margin-bottom: 20px; line-height: 1.5; }
+.modal-btns { display: flex; gap: 8px; justify-content: flex-end; }
+.modal-btns button { padding: 6px 18px; font-size: 13px; }
+
+/* Context menu */
+.ctx-menu { position: fixed; z-index: 500; min-width: 190px; background: #1a1d27; border: 1px solid #2d3148; border-radius: 8px; padding: 5px; box-shadow: 0 12px 40px rgba(0,0,0,0.55); display: none; font-size: 13px; }
+.ctx-menu.open { display: block; }
+.ctx-head { padding: 6px 10px 8px; border-bottom: 1px solid #2d3148; margin-bottom: 4px; }
+.ctx-head .ctx-title { font-weight: 600; color: #f1f5f9; font-size: 12px; }
+.ctx-head .ctx-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
+.ctx-item { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 5px; cursor: pointer; color: #cbd5e1; white-space: nowrap; transition: background 0.1s; }
+.ctx-item:hover { background: #232735; }
+.ctx-item.disabled { opacity: 0.35; pointer-events: none; }
+.ctx-item .ctx-ico { width: 16px; text-align: center; flex-shrink: 0; }
+.ctx-item.danger { color: #f87171; }
+.ctx-item.danger:hover { background: #2a1414; }
+.ctx-item.warn { color: #fbbf24; }
+.ctx-item.warn:hover { background: #2a2310; }
+.ctx-sep { height: 1px; background: #2d3148; margin: 4px 2px; }
+
+/* Toast */
+.toast-container { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 6px; z-index: 999; }
+.toast { background: #1e2130; border: 1px solid #334155; border-radius: 7px; padding: 8px 14px; font-size: 12px; max-width: 320px; animation: slideIn 0.2s ease; }
+.toast.ok   { border-color: #166534; color: #4ade80; }
+.toast.err  { border-color: #7f1d1d; color: #f87171; }
+.toast.info { border-color: #1d4ed8; color: #93c5fd; }
+@keyframes slideIn { from { transform: translateX(40px); opacity: 0; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>VPN Proxy Dashboard</h1>
+  <div class="sse-status"><span class="dot reconnecting" id="sse-dot"></span><span id="sse-label">Connecting…</span></div>
+</header>
+
+<div class="toolbar">
+  <div class="tabs" id="tab-bar">
+    <button class="tab active" onclick="setTab('all')" id="tab-all">All <span class="cnt" id="cnt-all">0</span></button>
+  </div>
+  <div class="sep"></div>
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="search-input" placeholder="Search…" oninput="onSearch()" />
+  </div>
+  <select class="filter-sel" id="status-filter" onchange="onFilterChange()">
+    <option value="all">All status</option>
+    <option value="connected">Connected</option>
+    <option value="offline">Offline</option>
+  </select>
+  <div class="sep"></div>
+  <button class="btn-blue"  onclick="refreshIps()" id="btn-refresh-ips">↻ Refresh IPs</button>
+  <button class="btn-ghost" onclick="reloadConfig()" id="btn-reload">⟳ Reload Config</button>
+</div>
+
+<div class="summary" id="summary"></div>
+
+<div class="bulk-bar" id="bulk-bar">
+  <span id="bulk-count">0 selected</span>
+  <button class="btn-green" onclick="bulkAct('connect')">▶ Connect Selected</button>
+  <button class="btn-red"   onclick="bulkAct('disconnect')">⏹ Disconnect Selected</button>
+  <button class="btn-ghost" onclick="clearSelection()">✕ Clear</button>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th class="col-check"><input type="checkbox" id="select-all" onchange="toggleSelectAll()" /></th>
+        <th class="sortable" onclick="toggleSort('region')">Region<span class="sort-arrow" id="arrow-region"></span></th>
+        <th class="sortable" onclick="toggleSort('label')">Location<span class="sort-arrow" id="arrow-label"></span></th>
+        <th class="sortable" onclick="toggleSort('status')">Status<span class="sort-arrow" id="arrow-status"></span></th>
+        <th>Proxy URL</th>
+        <th>Public IP</th>
+        <th>Tunnel IP</th>
+        <th>Network (↓/↑)</th>
+        <th>Conns</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="proxy-tbody"></tbody>
+  </table>
+</div>
+
+<!-- Right-click context menu -->
+<div class="ctx-menu" id="ctx-menu"></div>
+
+<div class="toast-container" id="toasts"></div>
+
+<!-- Confirm modal for Disconnect / Restart -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="modalCancel(event)">
+  <div class="modal">
+    <h3 id="modal-title"></h3>
+    <p id="modal-body"></p>
+    <div class="modal-btns">
+      <button class="btn-ghost" onclick="modalCancel()">Cancel</button>
+      <button id="modal-confirm-btn" onclick="modalConfirm()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let PROXIES = [];
+let activeTab = 'all';
+const state = {};
+const busyTimers = {};
+// ipMemory: never cleared — only updated when server sends a real IP.
+// Acts as a last-resort fallback so the IP never flashes off.
+const ipMemory = {};
+
+let sortField = null;
+let sortDir   = 1;
+let filterText   = '';
+let filterStatus = 'all';
+
+const HOST = window.location.hostname;
+
+const BUSY_LABELS = { connect: 'Connecting…', disconnect: 'Disconnecting…', restart: 'Restarting…' };
+
+const REGION_META = {
+  us: { flag: '🇺🇸', label: 'US',  cls: 'rflag-us' },
+  uk: { flag: '🇬🇧', label: 'UK',  cls: 'rflag-uk' },
+  br: { flag: '🇧🇷', label: 'BR',  cls: 'rflag-br' },
+  ca: { flag: '🇨🇦', label: 'CA',  cls: 'rflag-ca' },
+  fr: { flag: '🇫🇷', label: 'FR',  cls: 'rflag-fr' },
+  de: { flag: '🇩🇪', label: 'DE',  cls: 'rflag-de' },
+  ge: { flag: '🇩🇪', label: 'DE',  cls: 'rflag-ge' },
+  jp: { flag: '🇯🇵', label: 'JP',  cls: 'rflag-jp' },
+  ja: { flag: '🇯🇵', label: 'JP',  cls: 'rflag-ja' },
+  kr: { flag: '🇰🇷', label: 'KR',  cls: 'rflag-kr' },
+  ko: { flag: '🇰🇷', label: 'KR',  cls: 'rflag-ko' },
+  vn: { flag: '🇻🇳', label: 'VN',  cls: 'rflag-vn' },
+  vi: { flag: '🇻🇳', label: 'VN',  cls: 'rflag-vi' },
+  za: { flag: '🇿🇦', label: 'ZA',  cls: 'rflag-za' },
+  au: { flag: '🇦🇺', label: 'AU',  cls: 'rflag-au' },
+  ua: { flag: '🇦🇺', label: 'AU',  cls: 'rflag-ua' },
+  sg: { flag: '🇸🇬', label: 'SG',  cls: 'rflag-sg' },
+};
+
+// ── SSE ───────────────────────────────────────────────────────────────────────
+function setDot(status) {
+  const dot   = document.getElementById('sse-dot');
+  const label = document.getElementById('sse-label');
+  dot.className = 'dot ' + status;
+  label.textContent = status === 'live' ? `Live · ${new Date().toLocaleTimeString()}` : 'Reconnecting…';
+}
+
+function connectSSE() {
+  const es = new EventSource('/api/events');
+  es.onopen    = () => setDot('live');
+  es.onerror   = () => setDot('reconnecting');
+  es.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.type === 'health') handleHealth(msg.data);
+  };
+}
+
+// ── Health handler ────────────────────────────────────────────────────────────
+function handleHealth(data) {
+  data.forEach(p => {
+    const s = state[p.id] || {};
+
+    if (s.busy && s.busyAction === 'connect' && p.connected) {
+      clearTimeout(busyTimers[p.id]);
+      state[p.id] = { ...s, busy: false, busyAction: null };
+      toast(`${p.id}: connected ✓`, 'ok');
+    }
+    if (s.busy && s.busyAction === 'restart' && p.online) {
+      clearTimeout(busyTimers[p.id]);
+      state[p.id] = { ...state[p.id], busy: false, busyAction: null };
+      toast(`${p.id}: restarted ✓`, 'ok');
+    }
+
+    if (p.publicIp) ipMemory[p.id] = p.publicIp;
+
+    state[p.id] = {
+      ...state[p.id],
+      online:            p.online,
+      connected:         p.connected,
+      localIp:           p.localIp,
+      activeConnections: p.activeConnections,
+      publicIp:          p.publicIp || state[p.id]?.publicIp || ipMemory[p.id] || null,
+      network:           p.network || {},
+    };
+
+    updateRow(p.id);
+  });
+  updateSummary();
+  setDot('live');
+}
+
+// ── Tabs ──────────────────────────────────────────────────────────────────────
+function buildTabs() {
+  const regions = [...new Set(PROXIES.map(p => p.region))].sort();
+  const bar = document.getElementById('tab-bar');
+  bar.querySelectorAll('.tab:not(#tab-all)').forEach(el => el.remove());
+  regions.forEach(r => {
+    const m   = REGION_META[r] || { flag: '', label: r.toUpperCase(), cls: 'rflag-us' };
+    const btn = document.createElement('button');
+    btn.className = 'tab';
+    btn.id        = `tab-${r}`;
+    btn.onclick   = () => setTab(r);
+    btn.innerHTML = `${m.flag} ${m.label} <span class="cnt" id="cnt-${r}">0</span>`;
+    bar.appendChild(btn);
+  });
+}
+
+function setTab(t) {
+  activeTab = t;
+  document.querySelectorAll('#tab-bar .tab').forEach(el =>
+    el.classList.toggle('active', el.id === `tab-${t}`));
+  renderTable();
+}
+
+function updateTabCounts() {
+  document.getElementById('cnt-all').textContent = PROXIES.length;
+  [...new Set(PROXIES.map(p => p.region))].forEach(r => {
+    const el = document.getElementById(`cnt-${r}`);
+    if (el) el.textContent = PROXIES.filter(p => p.region === r).length;
+  });
+}
+
+// ── Filter / sort ─────────────────────────────────────────────────────────────
+function onSearch() {
+  filterText = document.getElementById('search-input').value.trim().toLowerCase();
+  renderTable();
+}
+function onFilterChange() {
+  filterStatus = document.getElementById('status-filter').value;
+  renderTable();
+}
+
+function statusRank(id) {
+  const s = state[id];
+  if (!s || s.online === false) return 3;
+  if (s.connected) return 1;
+  return 2;
+}
+
+function getVisible() {
+  let list = activeTab === 'all' ? PROXIES : PROXIES.filter(p => p.region === activeTab);
+
+  if (filterText) {
+    list = list.filter(p =>
+      p.label.toLowerCase().includes(filterText) ||
+      (state[p.id]?.publicIp || '').includes(filterText) ||
+      p.id.includes(filterText)
+    );
+  }
+  if (filterStatus === 'connected') list = list.filter(p => state[p.id]?.connected);
+  if (filterStatus === 'offline')   list = list.filter(p => !state[p.id]?.online);
+
+  if (sortField) {
+    list = [...list].sort((a, b) => {
+      const va = sortField === 'status' ? statusRank(a.id) : sortField === 'region' ? a.region : a.label;
+      const vb = sortField === 'status' ? statusRank(b.id) : sortField === 'region' ? b.region : b.label;
+      return sortDir * (va < vb ? -1 : va > vb ? 1 : 0);
+    });
+  }
+  return list;
+}
+
+function toggleSort(field) {
+  if (sortField === field) {
+    sortDir = sortDir === 1 ? -1 : 1;
+  } else {
+    sortField = field;
+    sortDir   = 1;
+  }
+  ['region', 'label', 'status'].forEach(f => {
+    const el = document.getElementById(`arrow-${f}`);
+    if (!el) return;
+    el.textContent = sortField === f ? (sortDir === 1 ? ' ↑' : ' ↓') : '';
+    el.closest('th').classList.toggle('sorted', sortField === f);
+  });
+  renderTable();
+}
+
+// ── Render ────────────────────────────────────────────────────────────────────
+function rowClass(id) {
+  const s = state[id];
+  if (!s)       return '';
+  if (s.busy)   return 'row-busy';
+  if (!s.online) return 'row-offline';
+  if (s.connected && (s.activeConnections || 0) > 0) return 'row-active';
+  if (s.connected) return 'row-connected';
+  return 'row-disconnected';
+}
+
+function statusBadge(id) {
+  const s = state[id];
+  if (!s)        return '<span class="badge badge-disconnected">—</span>';
+  if (s.busy)    return `<span class="badge badge-busy"><span class="spinner"></span> ${escHtml(s.busyLabel || 'Working…')}</span>`;
+  if (!s.online) return '<span class="badge badge-offline">✕ Offline</span>';
+  if (s.connected) return '<span class="badge badge-connected">● Connected</span>';
+  return '<span class="badge badge-disconnected">○ Disconnected</span>';
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderRow(p) {
+  const s    = state[p.id] || {};
+  const meta = REGION_META[p.region] || { flag: '', label: p.region.toUpperCase(), cls: 'rflag-us' };
+  const url  = `http://${HOST}:${p.hostPort}`;
+  const dis  = !!s.busy;
+
+  const connsHtml = (s.activeConnections > 0)
+    ? `<span class="conn-badge">${s.activeConnections}</span>` : '';
+
+  const displayIp = s.publicIp || ipMemory[p.id] || null;
+
+  const actCopy    = `<button class="act copy"       title="${escHtml(url)}" onclick="copyUrl('${escHtml(url)}')">📋</button>`;
+  const actConnect = (!dis && s.online && !s.connected)
+    ? `<button class="act connect"    title="Connect"    onclick="act('${p.id}','connect')">▶</button>` : '';
+  const actDisconn = (!dis && s.online && s.connected)
+    ? `<button class="act disconnect" title="Disconnect" onclick="confirmAct('${p.id}','disconnect','${escHtml(p.label)}')">⏹</button>` : '';
+  const actRestart = !dis
+    ? `<button class="act restart"    title="Restart"    onclick="confirmAct('${p.id}','restart','${escHtml(p.label)}')">↺</button>` : '';
+  const actSpinner = dis ? '<span class="spinner"></span>' : '';
+
+  // Separator between copy and action group only when there are actions
+  const hasSep = actConnect || actDisconn || actRestart || dis;
+
+  const networkHtml = s.network ? (() => {
+    const tun0 = s.network.tun0 || {};
+    const eth0 = s.network.eth0 || {};
+    const tunSpeed = tun0.rxSpeedFormatted && tun0.txSpeedFormatted
+      ? `<span style="color:#4ade80;">${tun0.rxSpeedFormatted}/${tun0.txSpeedFormatted}</span>`
+      : '<span class="dash">—</span>';
+    const ethSpeed = eth0.rxSpeedFormatted && eth0.txSpeedFormatted
+      ? `<small style="color:#94a3b8;display:block;font-size:10px;">${eth0.rxSpeedFormatted}/${eth0.txSpeedFormatted}</small>`
+      : '';
+    return `<td class="mono" style="font-size:11px;">${tunSpeed}${ethSpeed}</td>`;
+  })() : '<td class="mono"><span class="dash">—</span></td>';
+
+  return `<tr id="row-${p.id}" class="${rowClass(p.id)}">
+    <td class="col-check"><input type="checkbox" class="row-check" data-id="${p.id}" onchange="onCheckChange()"></td>
+    <td><span class="rflag ${meta.cls}">${meta.flag} ${meta.label}</span></td>
+    <td>${escHtml(p.label)}</td>
+    <td>${statusBadge(p.id)}</td>
+    <td class="mono" style="color:#60a5fa; font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:200px;" title="${escHtml(url)}">${escHtml(url)}</td>
+    <td class="mono ip-pub">${displayIp ? escHtml(displayIp) : '<span class="dash">—</span>'}</td>
+    <td class="mono ip-tun">${s.localIp  ? escHtml(s.localIp)  : '<span class="dash">—</span>'}</td>
+    ${networkHtml}
+    <td>${connsHtml}</td>
+    <td class="col-actions">${actCopy}${hasSep ? '<span class="act-sep"></span>' : ''}${actSpinner}${actConnect}${actDisconn}${actRestart}</td>
+  </tr>`;
+}
+
+function renderTable() {
+  const list = getVisible();
+  const tbody = document.getElementById('proxy-tbody');
+  tbody.innerHTML = list.length
+    ? list.map(renderRow).join('')
+    : `<tr class="empty-row"><td colspan="10">No proxies match the current filter</td></tr>`;
+}
+
+function updateRow(id) {
+  const el = document.getElementById(`row-${id}`);
+  const p  = PROXIES.find(p => p.id === id);
+  if (!el || !p) return;
+  const tmp = document.createElement('tbody');
+  tmp.innerHTML = renderRow(p);
+  el.replaceWith(tmp.firstElementChild);
+}
+
+function updateSummary() {
+  const total  = PROXIES.length;
+  const online  = PROXIES.filter(p => state[p.id]?.online).length;
+  const conn    = PROXIES.filter(p => state[p.id]?.connected).length;
+  const offline = total - online;
+  const inUse   = PROXIES.filter(p => (state[p.id]?.activeConnections || 0) > 0).length;
+  const busy    = PROXIES.filter(p => state[p.id]?.busy).length;
+
+  const regionConn = [...new Set(PROXIES.map(p => p.region))].map(r => {
+    const c = PROXIES.filter(p => p.region === r && state[p.id]?.connected).length;
+    if (!c) return '';
+    const m = REGION_META[r] || { flag: '', label: r };
+    return `<span>${m.flag} ${c}</span>`;
+  }).filter(Boolean).join(' ');
+
+  document.getElementById('summary').innerHTML =
+    `<span>Online: <span class="s-val">${online}/${total}</span></span>` +
+    ` · <span>Connected: <span class="s-val s-conn">${conn}</span></span>` +
+    ` · <span>Offline: <span class="s-val">${offline}</span></span>` +
+    (inUse ? ` · <span>Active: <span class="s-val s-use">${inUse}</span></span>` : '') +
+    (busy  ? ` · <span>${busy} working…</span>` : '') +
+    (regionConn ? ` · ${regionConn}` : '');
+}
+
+// ── Checkbox / bulk ───────────────────────────────────────────────────────────
+function onCheckChange() {
+  const checked = document.querySelectorAll('.row-check:checked');
+  const bar = document.getElementById('bulk-bar');
+  const all = document.getElementById('select-all');
+  const total = document.querySelectorAll('.row-check').length;
+  bar.classList.toggle('visible', checked.length > 0);
+  document.getElementById('bulk-count').textContent = `${checked.length} selected`;
+  all.indeterminate = checked.length > 0 && checked.length < total;
+  all.checked = checked.length === total && total > 0;
+}
+
+function toggleSelectAll() {
+  const checked = document.getElementById('select-all').checked;
+  document.querySelectorAll('.row-check').forEach(el => { el.checked = checked; });
+  onCheckChange();
+}
+
+function clearSelection() {
+  document.querySelectorAll('.row-check').forEach(el => { el.checked = false; });
+  document.getElementById('select-all').checked = false;
+  onCheckChange();
+}
+
+function getSelected() {
+  return [...document.querySelectorAll('.row-check:checked')].map(el => el.dataset.id);
+}
+
+async function bulkAct(action) {
+  const ids = getSelected();
+  if (!ids.length) return;
+  clearSelection();
+  toast(`Sending "${action}" to ${ids.length} proxies…`, 'info');
+  for (let i = 0; i < ids.length; i++) {
+    act(ids[i], action);
+    if (i < ids.length - 1) await delay(150);
+  }
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+const delay = ms => new Promise(r => setTimeout(r, ms));
+
+function setBusy(id, label, action) {
+  state[id] = { ...state[id], busy: true, busyLabel: label, busyAction: action };
+  updateRow(id);
+  updateSummary();
+}
+
+async function act(id, action) {
+  const p = PROXIES.find(x => x.id === id);
+  if (!p) return;
+  setBusy(id, BUSY_LABELS[action], action);
+
+  const timeout = { connect: 35000, restart: 70000, disconnect: 10000 }[action];
+  busyTimers[id] = setTimeout(() => {
+    state[id] = { ...state[id], busy: false, busyAction: null };
+    updateRow(id);
+    updateSummary();
+  }, timeout);
+
+  const r = await fetch(`/api/proxies/${id}/${action}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }
+  }).then(x => x.json()).catch(e => ({ success: false, error: e.message }));
+
+  if (action === 'disconnect') {
+    clearTimeout(busyTimers[id]);
+    state[id] = { ...state[id], busy: false, busyAction: null };
+    toast(r.success ? `${id}: disconnected` : `${id}: ${r.message || r.error}`, r.success ? 'ok' : 'err');
+    updateRow(id);
+    updateSummary();
+    return;
+  }
+
+  if (!r.success && r.message !== 'VPN operation already in progress') {
+    clearTimeout(busyTimers[id]);
+    state[id] = { ...state[id], busy: false, busyAction: null };
+    toast(`${id}: ${r.message || r.error || 'failed'}`, 'err');
+    updateRow(id);
+    updateSummary();
+  }
+}
+
+// ── Confirm modal ─────────────────────────────────────────────────────────────
+let _pendingAction = null;
+
+const CONFIRM_CFG = {
+  disconnect: {
+    title: (label) => `Disconnect "${label}"?`,
+    body:  () => 'This will terminate the VPN connection. You can reconnect at any time.',
+    btnClass: 'btn-red',
+    btnText:  '⏹ Disconnect',
+  },
+  restart: {
+    title: (label) => `Restart "${label}"?`,
+    body:  () => 'The container will restart and reconnect to VPN. This takes ~30 seconds.',
+    btnClass: 'btn-orange',
+    btnText:  '↺ Restart',
+  },
+};
+
+function confirmAct(id, action, label) {
+  const cfg = CONFIRM_CFG[action];
+  if (!cfg) { act(id, action); return; }
+
+  _pendingAction = { id, action };
+  document.getElementById('modal-title').textContent = cfg.title(label);
+  document.getElementById('modal-body').textContent  = cfg.body();
+  const btn = document.getElementById('modal-confirm-btn');
+  btn.className = cfg.btnClass;
+  btn.textContent = cfg.btnText;
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+
+function modalConfirm() {
+  if (_pendingAction) {
+    act(_pendingAction.id, _pendingAction.action);
+    _pendingAction = null;
+  }
+  document.getElementById('modal-backdrop').classList.remove('open');
+}
+
+function modalCancel(e) {
+  if (e && e.target !== document.getElementById('modal-backdrop')) return;
+  _pendingAction = null;
+  document.getElementById('modal-backdrop').classList.remove('open');
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') modalCancel();
+});
+
+// ── Copy ──────────────────────────────────────────────────────────────────────
+function copyUrl(url) {
+  const fallback = () => {
+    const el = document.createElement('textarea');
+    el.value = url;
+    el.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+    document.body.appendChild(el);
+    el.focus(); el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+    toast(`Copied: ${url}`, 'ok');
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(url).then(() => toast(`Copied: ${url}`, 'ok')).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function toast(msg, type = '') {
+  const c  = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+// ── Config actions ────────────────────────────────────────────────────────────
+async function refreshIps() {
+  const btn = document.getElementById('btn-refresh-ips');
+  btn.disabled = true; btn.textContent = '↻ Refreshing…';
+  try {
+    await fetch('/api/proxies/refresh-ips', { method: 'POST' });
+    toast('Public IPs refreshing in background…', 'info');
+  } catch { toast('Refresh failed', 'err'); }
+  finally {
+    setTimeout(() => { btn.disabled = false; btn.textContent = '↻ Refresh IPs'; }, 5000);
+  }
+}
+
+async function reloadConfig() {
+  const btn = document.getElementById('btn-reload');
+  btn.disabled = true; btn.textContent = '⟳ Reloading…';
+  try {
+    await fetch('/api/proxies/reload', { method: 'POST' });
+    const res = await fetch('/api/proxies/list').then(x => x.json()).catch(() => ({ data: [] }));
+    PROXIES = res.data || [];
+    buildTabs();
+    updateTabCounts();
+    renderTable();
+    updateSummary();
+    toast('Config reloaded', 'ok');
+  } catch { toast('Reload failed', 'err'); }
+  finally { btn.disabled = false; btn.textContent = '⟳ Reload Config'; }
+}
+
+// ── Context menu (right-click on a row) ────────────────────────────────────────
+let _ctxId = null;
+
+function buildCtxItems(id) {
+  const p = PROXIES.find(x => x.id === id);
+  if (!p) return '';
+  const s   = state[id] || {};
+  const url = `http://${HOST}:${p.hostPort}`;
+  const busy = !!s.busy;
+
+  const item = (cls, ico, text, attr) =>
+    `<div class="ctx-item ${cls}" ${attr}><span class="ctx-ico">${ico}</span>${text}</div>`;
+
+  const meta = REGION_META[p.region] || { flag: '', label: p.region.toUpperCase() };
+  let html = `<div class="ctx-head">
+      <div class="ctx-title">${meta.flag} ${escHtml(p.label)}</div>
+      <div class="ctx-sub">${escHtml(url)}</div>
+    </div>`;
+
+  const canConnect    = s.online && !s.connected && !busy;
+  const canDisconnect = s.online && s.connected && !busy;
+  const canRestart    = !busy;
+
+  html += item('connect'    + (canConnect    ? '' : ' disabled'), '▶', 'Connect',    `data-act="connect"`);
+  html += item('danger'     + (canDisconnect ? '' : ' disabled'), '⏹', 'Disconnect', `data-act="disconnect"`);
+  html += item('warn'       + (canRestart    ? '' : ' disabled'), '↺', 'Restart',    `data-act="restart"`);
+  html += `<div class="ctx-sep"></div>`;
+  html += item('', '📋', 'Copy proxy URL', `data-act="copy"`);
+  html += item('', '↻', 'Refresh IP',     `data-act="refresh"`);
+  return html;
+}
+
+function openCtxMenu(e, id) {
+  e.preventDefault();
+  _ctxId = id;
+  const menu = document.getElementById('ctx-menu');
+  menu.innerHTML = buildCtxItems(id);
+  menu.classList.add('open');
+
+  // Position, keeping the menu inside the viewport
+  const mw = menu.offsetWidth, mh = menu.offsetHeight;
+  let x = e.clientX, y = e.clientY;
+  if (x + mw > window.innerWidth)  x = window.innerWidth  - mw - 6;
+  if (y + mh > window.innerHeight) y = window.innerHeight - mh - 6;
+  menu.style.left = x + 'px';
+  menu.style.top  = y + 'px';
+}
+
+function closeCtxMenu() {
+  document.getElementById('ctx-menu').classList.remove('open');
+  _ctxId = null;
+}
+
+function onCtxAction(action) {
+  const id = _ctxId;
+  closeCtxMenu();
+  if (!id) return;
+  const p = PROXIES.find(x => x.id === id);
+  if (!p) return;
+  const url = `http://${HOST}:${p.hostPort}`;
+  switch (action) {
+    case 'connect':    act(id, 'connect'); break;
+    case 'disconnect': confirmAct(id, 'disconnect', p.label); break;
+    case 'restart':    confirmAct(id, 'restart', p.label); break;
+    case 'copy':       copyUrl(url); break;
+    case 'refresh':
+      fetch(`/api/proxies/${id}/refresh-ip`, { method: 'POST' })
+        .then(() => toast(`${id}: refreshing IP…`, 'info'))
+        .catch(() => toast(`${id}: refresh failed`, 'err'));
+      break;
+  }
+}
+
+// Delegate right-click on table rows
+document.getElementById('proxy-tbody').addEventListener('contextmenu', (e) => {
+  const row = e.target.closest('tr[id^="row-"]');
+  if (!row) return;
+  openCtxMenu(e, row.id.replace('row-', ''));
+});
+
+// Click an item, or click/scroll/Escape elsewhere closes the menu
+document.getElementById('ctx-menu').addEventListener('click', (e) => {
+  const it = e.target.closest('.ctx-item');
+  if (it && !it.classList.contains('disabled')) onCtxAction(it.dataset.act);
+});
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#ctx-menu')) closeCtxMenu();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCtxMenu(); });
+window.addEventListener('scroll', closeCtxMenu, true);
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+async function init() {
+  const res = await fetch('/api/proxies/list').then(x => x.json()).catch(() => ({ data: [] }));
+  PROXIES = res.data || [];
+  buildTabs();
+  updateTabCounts();
+  renderTable();
+  updateSummary();
+  connectSSE();
+}
+
+init();
+</script>
+</body>
+</html>

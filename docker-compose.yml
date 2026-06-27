@@ -1,0 +1,481 @@
+x-proxy-base: &proxy-base
+  build: .
+  env_file: .env
+  cap_add:
+    - NET_ADMIN
+  devices:
+    - /dev/net/tun
+  restart: always
+  sysctls:
+    - net.ipv4.ip_forward=1
+  healthcheck:
+    test: ["CMD", "curl", "-sf", "http://localhost:3000/health"]
+    interval: 30s
+    timeout: 10s
+    retries: 3
+    start_period: 25s
+  volumes:
+    - ./ovpn:/etc/openvpn/client:ro
+  networks:
+    - vpn-pool
+
+services:
+  au-01:
+    <<: *proxy-base
+    container_name: vpn-au-01
+    ports: ["8800:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_australia_-_adelaide_udp.ovpn  # Australia - Adelaide
+
+  au-02:
+    <<: *proxy-base
+    container_name: vpn-au-02
+    ports: ["8801:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_australia_-_brisbane_udp.ovpn  # Australia - Brisbane
+
+  au-03:
+    <<: *proxy-base
+    container_name: vpn-au-03
+    ports: ["8802:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_australia_-_melbourne_udp.ovpn  # Australia - Melbourne
+
+  au-04:
+    <<: *proxy-base
+    container_name: vpn-au-04
+    ports: ["8803:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_australia_-_perth_udp.ovpn  # Australia - Perth
+
+  au-05:
+    <<: *proxy-base
+    container_name: vpn-au-05
+    ports: ["8804:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_australia_-_sydney_-_2_udp.ovpn  # Australia - Sydney - 2
+
+  au-06:
+    <<: *proxy-base
+    container_name: vpn-au-06
+    ports: ["8805:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_australia_-_sydney_udp.ovpn  # Australia - Sydney
+
+  au-07:
+    <<: *proxy-base
+    container_name: vpn-au-07
+    ports: ["8806:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_australia_-_woolloomooloo_udp.ovpn  # Australia - Woolloomooloo
+
+  br-01:
+    <<: *proxy-base
+    container_name: vpn-br-01
+    ports: ["8807:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_brazil_-_2_udp.ovpn  # Brazil - 2
+
+  br-02:
+    <<: *proxy-base
+    container_name: vpn-br-02
+    ports: ["8808:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_brazil_udp.ovpn  # Brazil
+
+  ca-01:
+    <<: *proxy-base
+    container_name: vpn-ca-01
+    ports: ["8809:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_canada_-_montreal_udp.ovpn  # Canada - Montreal
+
+  ca-02:
+    <<: *proxy-base
+    container_name: vpn-ca-02
+    ports: ["8810:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_canada_-_toronto_-_2_udp.ovpn  # Canada - Toronto - 2
+
+  ca-03:
+    <<: *proxy-base
+    container_name: vpn-ca-03
+    ports: ["8811:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_canada_-_toronto_udp.ovpn  # Canada - Toronto
+
+  fr-01:
+    <<: *proxy-base
+    container_name: vpn-fr-01
+    ports: ["8812:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_france_-_alsace_udp.ovpn  # France - Alsace
+
+  fr-02:
+    <<: *proxy-base
+    container_name: vpn-fr-02
+    ports: ["8813:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_france_-_marseille_udp.ovpn  # France - Marseille
+
+  fr-03:
+    <<: *proxy-base
+    container_name: vpn-fr-03
+    ports: ["8814:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_france_-_paris_-_1_udp.ovpn  # France - Paris - 1
+
+  fr-04:
+    <<: *proxy-base
+    container_name: vpn-fr-04
+    ports: ["8815:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_france_-_paris_-_2_udp.ovpn  # France - Paris - 2
+
+  fr-05:
+    <<: *proxy-base
+    container_name: vpn-fr-05
+    ports: ["8816:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_france_-_strasbourg_udp.ovpn  # France - Strasbourg
+
+  de-01:
+    <<: *proxy-base
+    container_name: vpn-de-01
+    ports: ["8817:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_germany_-_frankfurt_-_1_udp.ovpn  # Germany - Frankfurt - 1
+
+  de-02:
+    <<: *proxy-base
+    container_name: vpn-de-02
+    ports: ["8818:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_germany_-_frankfurt_-_3_udp.ovpn  # Germany - Frankfurt - 3
+
+  de-03:
+    <<: *proxy-base
+    container_name: vpn-de-03
+    ports: ["8819:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_germany_-_nuremberg_udp.ovpn  # Germany - Nuremberg
+
+  jp-01:
+    <<: *proxy-base
+    container_name: vpn-jp-01
+    ports: ["8820:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_japan_-_shibuya_udp.ovpn  # Japan - Shibuya
+
+  jp-02:
+    <<: *proxy-base
+    container_name: vpn-jp-02
+    ports: ["8821:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_japan_-_tokyo_udp.ovpn  # Japan - Tokyo
+
+  jp-03:
+    <<: *proxy-base
+    container_name: vpn-jp-03
+    ports: ["8822:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_japan_-_yokohama_udp.ovpn  # Japan - Yokohama
+
+  sg-01:
+    <<: *proxy-base
+    container_name: vpn-sg-01
+    ports: ["8823:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_singapore_-_cbd_udp.ovpn  # Singapore - Cbd
+
+  sg-02:
+    <<: *proxy-base
+    container_name: vpn-sg-02
+    ports: ["8824:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_singapore_-_jurong_udp.ovpn  # Singapore - Jurong
+
+  sg-03:
+    <<: *proxy-base
+    container_name: vpn-sg-03
+    ports: ["8825:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_singapore_-_marina_bay_udp.ovpn  # Singapore - Marina Bay
+
+  za-01:
+    <<: *proxy-base
+    container_name: vpn-za-01
+    ports: ["8826:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_south_africa_udp.ovpn  # South Africa
+
+  kr-01:
+    <<: *proxy-base
+    container_name: vpn-kr-01
+    ports: ["8827:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_south_korea_-_2_udp.ovpn  # South Korea - 2
+
+  uk-01:
+    <<: *proxy-base
+    container_name: vpn-uk-01
+    ports: ["8828:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_uk_-_docklands_udp.ovpn  # UK - Docklands
+
+  uk-02:
+    <<: *proxy-base
+    container_name: vpn-uk-02
+    ports: ["8829:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_uk_-_east_london_udp.ovpn  # UK - East London
+
+  uk-03:
+    <<: *proxy-base
+    container_name: vpn-uk-03
+    ports: ["8830:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_uk_-_london_udp.ovpn  # UK - London
+
+  uk-04:
+    <<: *proxy-base
+    container_name: vpn-uk-04
+    ports: ["8831:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_uk_-_midlands_udp.ovpn  # UK - Midlands
+
+  uk-05:
+    <<: *proxy-base
+    container_name: vpn-uk-05
+    ports: ["8832:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_uk_-_wembley_udp.ovpn  # UK - Wembley
+
+  us-01:
+    <<: *proxy-base
+    container_name: vpn-us-01
+    ports: ["8833:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_usa_-_albuquerque_udp.ovpn  # USA - Albuquerque
+
+  us-02:
+    <<: *proxy-base
+    container_name: vpn-us-02
+    ports: ["8834:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_usa_-_atlanta_udp.ovpn  # USA - Atlanta
+
+  us-03:
+    <<: *proxy-base
+    container_name: vpn-us-03
+    ports: ["8835:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_usa_-_chicago_udp.ovpn  # USA - Chicago
+
+  us-04:
+    <<: *proxy-base
+    container_name: vpn-us-04
+    ports: ["8836:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_usa_-_dallas_udp.ovpn  # USA - Dallas
+
+  us-05:
+    <<: *proxy-base
+    container_name: vpn-us-05
+    ports: ["8837:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_usa_-_denver_udp.ovpn  # USA - Denver
+
+  us-06:
+    <<: *proxy-base
+    container_name: vpn-us-06
+    ports: ["8838:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_usa_-_houston_udp.ovpn  # USA - Houston
+
+  us-07:
+    <<: *proxy-base
+    container_name: vpn-us-07
+    ports: ["8839:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_usa_-_los_angeles_-_1_udp.ovpn  # USA - Los Angeles - 1
+
+  us-08:
+    <<: *proxy-base
+    container_name: vpn-us-08
+    ports: ["8840:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_usa_-_los_angeles_-_2_udp.ovpn  # USA - Los Angeles - 2
+
+  us-09:
+    <<: *proxy-base
+    container_name: vpn-us-09
+    ports: ["8841:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_usa_-_los_angeles_-_3_udp.ovpn  # USA - Los Angeles - 3
+
+  us-10:
+    <<: *proxy-base
+    container_name: vpn-us-10
+    ports: ["8842:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_usa_-_los_angeles_-_5_udp.ovpn  # USA - Los Angeles - 5
+
+  us-11:
+    <<: *proxy-base
+    container_name: vpn-us-11
+    ports: ["8843:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_usa_-_miami_-_2_udp.ovpn  # USA - Miami - 2
+
+  us-12:
+    <<: *proxy-base
+    container_name: vpn-us-12
+    ports: ["8844:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_usa_-_miami_udp.ovpn  # USA - Miami
+
+  us-13:
+    <<: *proxy-base
+    container_name: vpn-us-13
+    ports: ["8845:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_usa_-_new_jersey_-_1_udp.ovpn  # USA - New Jersey - 1
+
+  us-14:
+    <<: *proxy-base
+    container_name: vpn-us-14
+    ports: ["8846:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_usa_-_new_jersey_-_2_udp.ovpn  # USA - New Jersey - 2
+
+  us-15:
+    <<: *proxy-base
+    container_name: vpn-us-15
+    ports: ["8847:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_usa_-_new_jersey_-_3_udp.ovpn  # USA - New Jersey - 3
+
+  us-16:
+    <<: *proxy-base
+    container_name: vpn-us-16
+    ports: ["8848:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_usa_-_new_york_udp.ovpn  # USA - New York
+
+  us-17:
+    <<: *proxy-base
+    container_name: vpn-us-17
+    ports: ["8849:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_usa_-_salt_lake_city_udp.ovpn  # USA - Salt Lake City
+
+  us-18:
+    <<: *proxy-base
+    container_name: vpn-us-18
+    ports: ["8850:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_usa_-_san_francisco_udp.ovpn  # USA - San Francisco
+
+  us-19:
+    <<: *proxy-base
+    container_name: vpn-us-19
+    ports: ["8851:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_usa_-_seattle_udp.ovpn  # USA - Seattle
+
+  us-20:
+    <<: *proxy-base
+    container_name: vpn-us-20
+    ports: ["8852:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_usa_-_tampa_-_1_udp.ovpn  # USA - Tampa - 1
+
+  us-21:
+    <<: *proxy-base
+    container_name: vpn-us-21
+    ports: ["8853:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_usa_-_washington_dc_udp.ovpn  # USA - Washington Dc
+
+  vn-01:
+    <<: *proxy-base
+    container_name: vpn-vn-01
+    ports: ["8854:8888"]
+    environment:
+      PROXY_PORT: "8888"
+      OPENVPN_CONFIG: /etc/openvpn/client/my_expressvpn_vietnam_udp.ovpn  # Vietnam
+
+  dashboard:
+    build: ./dashboard
+    container_name: vpn-dashboard
+    ports: ["9000:9000"]
+    environment:
+      DASHBOARD_PORT: "9000"
+      HOST_IP: "localhost"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./dashboard/proxies.json:/app/proxies.json:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: always
+    networks:
+      - vpn-pool
+
+networks:
+  vpn-pool:
+    driver: bridge
